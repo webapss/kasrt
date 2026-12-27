@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buku Kas Digital</title>
+<style>
+  :root {
+    --paper: #F2F4EF;
+    --paper-line: #D9D4C8;
+    --ink: #1C2B33;
+    --ink-soft: #5B6A6E;
+    --masuk: #1F4D3D;
+    --masuk-bg: #E4EEE8;
+    --keluar: #9C3B2B;
+    --keluar-bg: #F4E6E1;
+    --card: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+
+  header {
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+  }
+
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 28px;
+    font-weight: 600;
+    margin: 0 0 4px;
+    letter-spacing: 0.2px;
+  }
+
+  header p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+
+  .saldo-hero {
+    background: var(--card);
+    border: 1px solid var(--paper-line);
+    border-radius: 6px;
+    padding: 20px 24px;
+    margin-bottom: 14px;
+  }
+
+  .saldo-hero .label {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+
+  .saldo-hero .angka {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 40px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ringkasan {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .stat {
+    border: 1px solid var(--paper-line);
+    border-radius: 6px;
+    padding: 14px 16px;
+  }
+
+  .stat.masuk { background: var(--masuk-bg); }
+  .stat.keluar { background: var(--keluar-bg); }
+
+  .stat .label { font-size: 13px; color: var(--ink-soft); margin-bottom: 4px; }
+  .stat .nilai {
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  .stat.masuk .nilai { color: var(--masuk); }
+  .stat.keluar .nilai { color: var(--keluar); }
+
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--paper-line);
+    border-radius: 6px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+
+  section.card > h2 {
+    font-size: 16px;
+    margin: 0 0 16px;
+    font-weight: 600;
+  }
+
+  form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  form .full { grid-column: 1 / -1; }
+
+  label {
+    display: block;
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+  }
+
+  input, select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--paper-line);
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--ink);
+  }
+
+  input:focus, select:focus, button:focus {
+    outline: 2px solid var(--ink);
+    outline-offset: 1px;
+  }
+
+  button {
+    grid-column: 1 / -1;
+    padding: 11px;
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  button:hover { opacity: 0.9; }
+  button:disabled { opacity: 0.5; cursor: wait; }
+
+  .pesan {
+    grid-column: 1 / -1;
+    font-size: 13px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    display: none;
+  }
+  .pesan.tampil { display: block; }
+  .pesan.sukses { background: var(--masuk-bg); color: var(--masuk); }
+  .pesan.gagal { background: var(--keluar-bg); color: var(--keluar); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td {
+    text-align: left;
+    padding: 9px 6px;
+    border-bottom: 1px solid var(--paper-line);
+  }
+  th { color: var(--ink-soft); font-weight: 600; font-size: 12.5px; }
+  td.angka { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.jenis-masuk { color: var(--masuk); }
+  td.jenis-keluar { color: var(--keluar); }
+
+  .hapus-btn {
+    background: none;
+    border: none;
+    color: var(--ink-soft);
+    cursor: pointer;
+    font-size: 13px;
+    padding: 2px 6px;
+  }
+  .hapus-btn:hover { color: var(--keluar); }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .card-head h2 { margin: 0; }
+
+  .pdf-btn {
+    grid-column: unset;
+    width: auto;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--paper-line);
+  }
+  .pdf-btn:hover { background: var(--paper); opacity: 1; }
+
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .pagination button {
+    grid-column: unset;
+    width: auto;
+    padding: 6px 12px;
+    font-size: 13px;
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--paper-line);
+  }
+  .pagination button:hover { background: var(--paper); opacity: 1; }
+  .pagination button:disabled { opacity: 0.35; cursor: default; }
+
+  .kosong {
+    text-align: center;
+    color: var(--ink-soft);
+    padding: 30px 10px;
+    font-size: 14px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--paper-line);
+  }
+  .tab-btn {
+    grid-column: unset;
+    width: auto;
+    background: transparent;
+    color: var(--ink-soft);
+    border: none;
+    border-radius: 0;
+    border-bottom: 2px solid transparent;
+    padding: 10px 2px;
+    margin-right: 22px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .tab-btn:hover { opacity: 1; color: var(--ink); }
+  .tab-btn.aktif { color: var(--ink); border-bottom-color: var(--ink); }
+
+  .radio-group {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 2px;
+  }
+  .radio-group label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .radio-group input { width: auto; }
+
+  .arsip-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--paper-line);
+  }
+  .arsip-item:last-child { border-bottom: none; }
+  .arsip-nama { font-weight: 600; font-size: 14px; }
+  .arsip-meta { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
+
+  @media (max-width: 480px) {
+    form { grid-template-columns: 1fr; }
+    .saldo-hero .angka { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Buku Kas Digital</h1>
+    <p>Catatan uang masuk, uang keluar, dan saldo</p>
+  </header>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn aktif" id="tabBtnTransaksi" onclick="pindahTab('transaksi')">Transaksi</button>
+    <button type="button" class="tab-btn" id="tabBtnArsip" onclick="pindahTab('arsip')">Arsip</button>
+  </div>
+
+  <div id="tabTransaksi">
+
+  <div class="saldo-hero">
+    <div class="label">Saldo saat ini</div>
+    <div class="angka" id="saldoAkhir">Rp 0</div>
+  </div>
+
+  <div class="ringkasan">
+    <div class="stat masuk">
+      <div class="label">Total uang masuk (belum diarsipkan)</div>
+      <div class="nilai" id="totalMasuk">Rp 0</div>
+    </div>
+    <div class="stat keluar">
+      <div class="label">Total uang keluar (belum diarsipkan)</div>
+      <div class="nilai" id="totalKeluar">Rp 0</div>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>Tambah transaksi</h2>
+    <form id="formTransaksi">
+      <div>
+        <label for="tanggal">Tanggal</label>
+        <input type="date" id="tanggal" required>
+      </div>
+      <div>
+        <label for="jenis">Jenis</label>
+        <select id="jenis">
+          <option value="Masuk">Uang masuk</option>
+          <option value="Keluar">Uang keluar</option>
+        </select>
+      </div>
+      <div class="full">
+        <label for="keterangan">Keterangan</label>
+        <input type="text" id="keterangan" placeholder="Contoh: Iuran bulanan kelas 9A" required>
+      </div>
+      <div>
+        <label for="jumlah">Jumlah (Rp)</label>
+        <input type="number" id="jumlah" min="1" step="1" placeholder="0" required>
+      </div>
+      <button type="submit" id="tombolSimpan">Simpan transaksi</button>
+      <div class="pesan" id="pesan"></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Riwayat uang masuk</h2>
+      <button type="button" class="pdf-btn" onclick="unduhPDF('Masuk')">Unduh PDF</button>
+    </div>
+    <div id="tabelMasuk">
+      <p class="kosong">Memuat data...</p>
+    </div>
+    <div class="pagination" id="paginasiMasuk"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Riwayat uang keluar</h2>
+      <button type="button" class="pdf-btn" onclick="unduhPDF('Keluar')">Unduh PDF</button>
+    </div>
+    <div id="tabelKeluar">
+      <p class="kosong">Memuat data...</p>
+    </div>
+    <div class="pagination" id="paginasiKeluar"></div>
+  </section>
+
+  </div>
+
+  <div id="tabArsip" style="display:none">
+
+  <section class="card">
+    <h2>Arsipkan transaksi</h2>
+    <form id="formArsip">
+      <div class="full radio-group">
+        <label><input type="radio" name="modeArsip" value="bulan" checked> Per bulan</label>
+        <label><input type="radio" name="modeArsip" value="rentang"> Rentang tanggal</label>
+      </div>
+      <div class="full" id="kolomBulan">
+        <label for="bulanArsip">Pilih bulan</label>
+        <input type="month" id="bulanArsip">
+      </div>
+      <div id="kolomRentangMulai" style="display:none">
+        <label for="tanggalArsipMulai">Tanggal awal</label>
+        <input type="date" id="tanggalArsipMulai">
+      </div>
+      <div id="kolomRentangSelesai" style="display:none">
+        <label for="tanggalArsipSelesai">Tanggal akhir</label>
+        <input type="date" id="tanggalArsipSelesai">
+      </div>
+      <div class="full">
+        <label for="namaArsip">Nama arsip (opsional)</label>
+        <input type="text" id="namaArsip" placeholder="Contoh: Triwulan 1 2026">
+      </div>
+      <button type="submit" id="tombolArsipkan">Arsipkan transaksi</button>
+      <div class="pesan" id="pesanArsip"></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Daftar arsip</h2>
+    <div id="daftarArsip">
+      <p class="kosong">Memuat data...</p>
+    </div>
+  </section>
+
+  <section class="card" id="kartuDetailArsip" style="display:none">
+    <div class="card-head">
+      <h2 id="judulDetailArsip">Detail arsip</h2>
+      <div style="display:flex; gap:8px">
+        <button type="button" class="pdf-btn" onclick="unduhPDFDetailArsip()">Unduh PDF</button>
+        <button type="button" class="pdf-btn" onclick="tutupDetailArsip()">← Kembali ke daftar</button>
+      </div>
+    </div>
+    <div class="ringkasan" id="ringkasanDetailArsip" style="margin-bottom:16px"></div>
+    <div id="tabelDetailArsip"></div>
+    <div class="pagination" id="paginasiDetailArsip"></div>
+  </section>
+
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+<script>
+  // Tempel URL web app Apps Script Anda di sini setelah deploy.
+  const APPS_SCRIPT_URL = 'ISI_DENGAN_URL_WEB_APP_ANDA';
+
+  const formatRupiah = (angka) =>
+    new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka || 0);
+
+  const formatTanggal = (iso) => {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    if (isNaN(d)) return iso;
+    return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+  };
+
+  const UKURAN_HALAMAN = 5;
+  let dataMasuk = [];
+  let dataKeluar = [];
+  let halamanMasuk = 1;
+  let halamanKeluar = 1;
+
+  async function muatData() {
+    const tabelMasuk = document.getElementById('tabelMasuk');
+    const tabelKeluar = document.getElementById('tabelKeluar');
+    try {
+      const res = await fetch(`${APPS_SCRIPT_URL}?action=list`);
+      const data = await res.json();
+
+      document.getElementById('saldoAkhir').textContent = formatRupiah(data.saldoAkhir);
+      document.getElementById('totalMasuk').textContent = formatRupiah(data.totalMasuk);
+      document.getElementById('totalKeluar').textContent = formatRupiah(data.totalKeluar);
+
+      const semua = data.transaksi || [];
+      dataMasuk = semua.filter((t) => t.jenis === 'Masuk');
+      dataKeluar = semua.filter((t) => t.jenis !== 'Masuk');
+      halamanMasuk = 1;
+      halamanKeluar = 1;
+
+      renderTabel('Masuk');
+      renderTabel('Keluar');
+    } catch (err) {
+      const pesanGagal = '<p class="kosong">Gagal memuat data. Periksa koneksi internet atau URL Apps Script.</p>';
+      tabelMasuk.innerHTML = pesanGagal;
+      tabelKeluar.innerHTML = pesanGagal;
+    }
+  }
+
+  function renderTabel(jenis) {
+    const list = jenis === 'Masuk' ? dataMasuk : dataKeluar;
+    const halaman = jenis === 'Masuk' ? halamanMasuk : halamanKeluar;
+    const kontainer = document.getElementById(jenis === 'Masuk' ? 'tabelMasuk' : 'tabelKeluar');
+    const paginasi = document.getElementById(jenis === 'Masuk' ? 'paginasiMasuk' : 'paginasiKeluar');
+    const kelasJenis = jenis === 'Masuk' ? 'jenis-masuk' : 'jenis-keluar';
+
+    if (list.length === 0) {
+      kontainer.innerHTML = `<p class="kosong">Belum ada transaksi uang ${jenis === 'Masuk' ? 'masuk' : 'keluar'}.</p>`;
+      paginasi.innerHTML = '';
+      return;
+    }
+
+    const totalHalaman = Math.max(1, Math.ceil(list.length / UKURAN_HALAMAN));
+    const mulai = (halaman - 1) * UKURAN_HALAMAN;
+    const potongan = list.slice(mulai, mulai + UKURAN_HALAMAN);
+
+    const baris = potongan.map((t) => `
+      <tr>
+        <td>${formatTanggal(t.tanggal)}</td>
+        <td>${escapeHtml(t.keterangan)}</td>
+        <td class="angka ${kelasJenis}">${formatRupiah(t.jumlah)}</td>
+        <td><button class="hapus-btn" onclick="hapusTransaksi('${t.id}')">Hapus</button></td>
+      </tr>
+    `).join('');
+
+    kontainer.innerHTML = `
+      <table>
+        <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jumlah</th><th></th></tr></thead>
+        <tbody>${baris}</tbody>
+      </table>
+    `;
+
+    paginasi.innerHTML = totalHalaman > 1 ? `
+      <button type="button" ${halaman <= 1 ? 'disabled' : ''} onclick="gantiHalaman('${jenis}', -1)">← Sebelumnya</button>
+      <span>Halaman ${halaman} dari ${totalHalaman}</span>
+      <button type="button" ${halaman >= totalHalaman ? 'disabled' : ''} onclick="gantiHalaman('${jenis}', 1)">Selanjutnya →</button>
+    ` : '';
+  }
+
+  function gantiHalaman(jenis, arah) {
+    if (jenis === 'Masuk') halamanMasuk += arah;
+    else halamanKeluar += arah;
+    renderTabel(jenis);
+  }
+
+  function unduhPDF(jenis) {
+    const list = jenis === 'Masuk' ? dataMasuk : dataKeluar;
+    if (!list.length) {
+      alert(`Belum ada transaksi uang ${jenis === 'Masuk' ? 'masuk' : 'keluar'} untuk diunduh.`);
+      return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    const judul = jenis === 'Masuk' ? 'Riwayat Uang Masuk' : 'Riwayat Uang Keluar';
+    const warnaHead = jenis === 'Masuk' ? [31, 77, 61] : [156, 59, 43];
+
+    doc.setFontSize(14);
+    doc.text(judul, 14, 16);
+    doc.setFontSize(10);
+    doc.setTextColor(120);
+    doc.text(`Dicetak ${new Date().toLocaleDateString('id-ID')}`, 14, 22);
+
+    doc.autoTable({
+      startY: 28,
+      head: [['Tanggal', 'Keterangan', 'Jumlah']],
+      body: list.map((t) => [formatTanggal(t.tanggal), t.keterangan, formatRupiah(t.jumlah)]),
+      styles: { fontSize: 9 },
+      headStyles: { fillColor: warnaHead }
+    });
+
+    doc.save(`riwayat-uang-${jenis.toLowerCase()}.pdf`);
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function tampilkanPesan(teks, jenis) {
+    const el = document.getElementById('pesan');
+    el.textContent = teks;
+    el.className = `pesan tampil ${jenis}`;
+    setTimeout(() => el.classList.remove('tampil'), 4000);
+  }
+
+  document.getElementById('formTransaksi').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const tombol = document.getElementById('tombolSimpan');
+    tombol.disabled = true;
+    tombol.textContent = 'Menyimpan...';
+
+    const payload = {
+      action: 'tambah',
+      tanggal: document.getElementById('tanggal').value,
+      jenis: document.getElementById('jenis').value,
+      keterangan: document.getElementById('keterangan').value,
+      jumlah: document.getElementById('jumlah').value
+    };
+
+    try {
+      // Content-Type text/plain menghindari CORS preflight yang tidak didukung Apps Script.
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const hasil = await res.json();
+
+      if (hasil.success) {
+        tampilkanPesan('Transaksi tersimpan.', 'sukses');
+        document.getElementById('formTransaksi').reset();
+        document.getElementById('tanggal').valueAsDate = new Date();
+        await muatData();
+      } else {
+        tampilkanPesan(hasil.error || 'Gagal menyimpan transaksi.', 'gagal');
+      }
+    } catch (err) {
+      tampilkanPesan('Gagal terhubung ke server. Coba lagi.', 'gagal');
+    } finally {
+      tombol.disabled = false;
+      tombol.textContent = 'Simpan transaksi';
+    }
+  });
+
+  async function hapusTransaksi(id) {
+    if (!confirm('Hapus transaksi ini?')) return;
+    try {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'hapus', id })
+      });
+      const hasil = await res.json();
+      if (hasil.success) {
+        await muatData();
+      } else {
+        alert(hasil.error || 'Gagal menghapus transaksi.');
+      }
+    } catch (err) {
+      alert('Gagal terhubung ke server.');
+    }
+  }
+
+  function pindahTab(tab) {
+    const isTransaksi = tab === 'transaksi';
+    document.getElementById('tabTransaksi').style.display = isTransaksi ? 'block' : 'none';
+    document.getElementById('tabArsip').style.display = isTransaksi ? 'none' : 'block';
+    document.getElementById('tabBtnTransaksi').classList.toggle('aktif', isTransaksi);
+    document.getElementById('tabBtnArsip').classList.toggle('aktif', !isTransaksi);
+    if (!isTransaksi) muatDaftarArsip();
+  }
+
+  document.querySelectorAll('input[name="modeArsip"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      const mode = document.querySelector('input[name="modeArsip"]:checked').value;
+      document.getElementById('kolomBulan').style.display = mode === 'bulan' ? 'block' : 'none';
+      document.getElementById('kolomRentangMulai').style.display = mode === 'rentang' ? 'block' : 'none';
+      document.getElementById('kolomRentangSelesai').style.display = mode === 'rentang' ? 'block' : 'none';
+    });
+  });
+
+  function tampilkanPesanArsip(teks, jenis) {
+    const el = document.getElementById('pesanArsip');
+    el.textContent = teks;
+    el.className = `pesan tampil ${jenis}`;
+    setTimeout(() => el.classList.remove('tampil'), 4000);
+  }
+
+  document.getElementById('formArsip').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const tombol = document.getElementById('tombolArsipkan');
+    tombol.disabled = true;
+    tombol.textContent = 'Memproses...';
+
+    const mode = document.querySelector('input[name="modeArsip"]:checked').value;
+    const payload = { action: 'arsipkan', mode, nama: document.getElementById('namaArsip').value };
+    if (mode === 'bulan') {
+      payload.bulan = document.getElementById('bulanArsip').value;
+    } else {
+      payload.tanggalMulai = document.getElementById('tanggalArsipMulai').value;
+      payload.tanggalSelesai = document.getElementById('tanggalArsipSelesai').value;
+    }
+
+    try {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const hasil = await res.json();
+
+      if (hasil.success) {
+        tampilkanPesanArsip(`${hasil.jumlah} transaksi diarsipkan ke "${hasil.nama}".`, 'sukses');
+        document.getElementById('namaArsip').value = '';
+        await muatDaftarArsip();
+        await muatData();
+      } else {
+        tampilkanPesanArsip(hasil.error || 'Gagal mengarsipkan transaksi.', 'gagal');
+      }
+    } catch (err) {
+      tampilkanPesanArsip('Gagal terhubung ke server. Coba lagi.', 'gagal');
+    } finally {
+      tombol.disabled = false;
+      tombol.textContent = 'Arsipkan transaksi';
+    }
+  });
+
+  let daftarArsipTerkini = [];
+
+  async function muatDaftarArsip() {
+    const kontainer = document.getElementById('daftarArsip');
+    kontainer.innerHTML = '<p class="kosong">Memuat data...</p>';
+    try {
+      const res = await fetch(`${APPS_SCRIPT_URL}?action=arsipList`);
+      const data = await res.json();
+      daftarArsipTerkini = data.arsip || [];
+
+      if (daftarArsipTerkini.length === 0) {
+        kontainer.innerHTML = '<p class="kosong">Belum ada transaksi yang diarsipkan.</p>';
+        return;
+      }
+
+      kontainer.innerHTML = daftarArsipTerkini.map((a) => `
+        <div class="arsip-item">
+          <div>
+            <div class="arsip-nama">${escapeHtml(a.nama)}</div>
+            <div class="arsip-meta">${formatTanggal(a.tanggalMulai)} – ${formatTanggal(a.tanggalSelesai)} · ${a.jumlahTransaksi} transaksi</div>
+          </div>
+          <div style="display:flex; gap:8px">
+            <button type="button" class="pdf-btn" onclick="lihatDetailArsip('${a.arsipId}')">Lihat</button>
+            <button type="button" class="pdf-btn" onclick="unduhPDFArsip('${a.arsipId}')">Unduh PDF</button>
+          </div>
+        </div>
+      `).join('');
+    } catch (err) {
+      kontainer.innerHTML = '<p class="kosong">Gagal memuat daftar arsip.</p>';
+    }
+  }
+
+  let dataDetailArsip = [];
+  let halamanDetailArsip = 1;
+  let namaArsipAktif = '';
+  let totalMasukDetailArsip = 0;
+  let totalKeluarDetailArsip = 0;
+
+  async function lihatDetailArsip(arsipId) {
+    const info = daftarArsipTerkini.find((a) => a.arsipId === arsipId);
+    namaArsipAktif = info ? info.nama : 'Arsip';
+    document.getElementById('judulDetailArsip').textContent = info ? `Arsip: ${info.nama}` : 'Detail arsip';
+    document.getElementById('kartuDetailArsip').style.display = 'block';
+    document.getElementById('tabelDetailArsip').innerHTML = '<p class="kosong">Memuat data...</p>';
+    document.getElementById('ringkasanDetailArsip').innerHTML = '';
+    halamanDetailArsip = 1;
+
+    try {
+      const res = await fetch(`${APPS_SCRIPT_URL}?action=arsipDetail&id=${arsipId}`);
+      const data = await res.json();
+      dataDetailArsip = data.transaksi || [];
+      totalMasukDetailArsip = data.totalMasuk || 0;
+      totalKeluarDetailArsip = data.totalKeluar || 0;
+
+      document.getElementById('ringkasanDetailArsip').innerHTML = `
+        <div class="stat masuk">
+          <div class="label">Total uang masuk</div>
+          <div class="nilai">${formatRupiah(data.totalMasuk)}</div>
+        </div>
+        <div class="stat keluar">
+          <div class="label">Total uang keluar</div>
+          <div class="nilai">${formatRupiah(data.totalKeluar)}</div>
+        </div>
+      `;
+
+      renderTabelDetailArsip();
+    } catch (err) {
+      document.getElementById('tabelDetailArsip').innerHTML = '<p class="kosong">Gagal memuat detail arsip.</p>';
+    }
+
+    document.getElementById('kartuDetailArsip').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderTabelDetailArsip() {
+    const kontainer = document.getElementById('tabelDetailArsip');
+    const paginasi = document.getElementById('paginasiDetailArsip');
+
+    if (dataDetailArsip.length === 0) {
+      kontainer.innerHTML = '<p class="kosong">Tidak ada transaksi pada arsip ini.</p>';
+      paginasi.innerHTML = '';
+      return;
+    }
+
+    const totalHalaman = Math.max(1, Math.ceil(dataDetailArsip.length / UKURAN_HALAMAN));
+    const mulai = (halamanDetailArsip - 1) * UKURAN_HALAMAN;
+    const potongan = dataDetailArsip.slice(mulai, mulai + UKURAN_HALAMAN);
+
+    const baris = potongan.map((t) => `
+      <tr>
+        <td>${formatTanggal(t.tanggal)}</td>
+        <td>${escapeHtml(t.keterangan)}</td>
+        <td class="${t.jenis === 'Masuk' ? 'jenis-masuk' : 'jenis-keluar'}">${t.jenis === 'Masuk' ? 'Masuk' : 'Keluar'}</td>
+        <td class="angka">${formatRupiah(t.jumlah)}</td>
+      </tr>
+    `).join('');
+
+    kontainer.innerHTML = `
+      <table>
+        <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Jumlah</th></tr></thead>
+        <tbody>${baris}</tbody>
+      </table>
+    `;
+
+    paginasi.innerHTML = totalHalaman > 1 ? `
+      <button type="button" ${halamanDetailArsip <= 1 ? 'disabled' : ''} onclick="gantiHalamanArsip(-1)">← Sebelumnya</button>
+      <span>Halaman ${halamanDetailArsip} dari ${totalHalaman}</span>
+      <button type="button" ${halamanDetailArsip >= totalHalaman ? 'disabled' : ''} onclick="gantiHalamanArsip(1)">Selanjutnya →</button>
+    ` : '';
+  }
+
+  function gantiHalamanArsip(arah) {
+    halamanDetailArsip += arah;
+    renderTabelDetailArsip();
+  }
+
+  function tutupDetailArsip() {
+    document.getElementById('kartuDetailArsip').style.display = 'none';
+  }
+
+  function buatPdfArsip_(judul, list, totalMasuk, totalKeluar, namaFileDasar) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    doc.setFontSize(14);
+    doc.text(judul, 14, 16);
+    doc.setFontSize(10);
+    doc.setTextColor(120);
+    doc.text(`Dicetak ${new Date().toLocaleDateString('id-ID')}`, 14, 22);
+
+    doc.autoTable({
+      startY: 28,
+      head: [['Tanggal', 'Keterangan', 'Jenis', 'Jumlah']],
+      body: list.map((t) => [
+        formatTanggal(t.tanggal),
+        t.keterangan,
+        t.jenis === 'Masuk' ? 'Masuk' : 'Keluar',
+        formatRupiah(t.jumlah)
+      ]),
+      styles: { fontSize: 9 },
+      headStyles: { fillColor: [28, 43, 51] }
+    });
+
+    doc.autoTable({
+      startY: doc.lastAutoTable.finalY + 8,
+      body: [
+        ['Total uang masuk', formatRupiah(totalMasuk)],
+        ['Total uang keluar', formatRupiah(totalKeluar)]
+      ],
+      styles: { fontSize: 9 },
+      theme: 'plain'
+    });
+
+    const namaFile = namaFileDasar.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'transaksi';
+    doc.save(`arsip-${namaFile}.pdf`);
+  }
+
+  // Dipanggil dari tombol "Unduh PDF" di daftar arsip — mengambil datanya sendiri
+  // supaya bisa dipakai tanpa harus membuka detail arsip terlebih dahulu.
+  async function unduhPDFArsip(arsipId) {
+    const info = daftarArsipTerkini.find((a) => a.arsipId === arsipId);
+    const nama = info ? info.nama : 'Arsip';
+    try {
+      const res = await fetch(`${APPS_SCRIPT_URL}?action=arsipDetail&id=${arsipId}`);
+      const data = await res.json();
+      const list = data.transaksi || [];
+      if (!list.length) {
+        alert('Tidak ada transaksi pada arsip ini untuk diunduh.');
+        return;
+      }
+      buatPdfArsip_(`Arsip: ${nama}`, list, data.totalMasuk, data.totalKeluar, nama);
+    } catch (err) {
+      alert('Gagal mengunduh PDF arsip.');
+    }
+  }
+
+  // Dipanggil dari tombol "Unduh PDF" di kartu detail arsip yang sedang terbuka —
+  // memakai data yang sudah dimuat supaya tidak perlu memanggil server lagi.
+  function unduhPDFDetailArsip() {
+    if (!dataDetailArsip.length) {
+      alert('Tidak ada transaksi pada arsip ini untuk diunduh.');
+      return;
+    }
+    buatPdfArsip_(`Arsip: ${namaArsipAktif}`, dataDetailArsip, totalMasukDetailArsip, totalKeluarDetailArsip, namaArsipAktif);
+  }
+
+  document.getElementById('tanggal').valueAsDate = new Date();
+  document.getElementById('bulanArsip').value = new Date().toISOString().slice(0, 7);
+  muatData();
+</script>
+</body>
+</html>
