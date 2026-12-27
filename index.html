@@ -279,6 +279,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    row-gap: 8px;
     gap: 12px;
     padding: 12px 0;
     border-bottom: 1px solid var(--paper-line);
@@ -287,9 +289,64 @@
   .arsip-nama { font-weight: 600; font-size: 14px; }
   .arsip-meta { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; }
 
+  .btn-secondary {
+    background: transparent;
+    color: var(--ink-soft);
+    border: 1px solid var(--paper-line);
+    margin-top: 4px;
+  }
+  .btn-secondary:hover { background: var(--paper); opacity: 1; }
+
+  .flex-aksi { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .card-head { flex-wrap: wrap; row-gap: 8px; }
+  .pagination { flex-wrap: wrap; row-gap: 8px; }
+
+  .tabel-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  /* Di layar sempit, baris tabel ditumpuk jadi kartu kecil berlabel
+     (bukan dipaksa muat ke lebar layar) supaya tetap enak dibaca. */
+  @media (max-width: 640px) {
+    .tabel-scroll table,
+    .tabel-scroll thead,
+    .tabel-scroll tbody,
+    .tabel-scroll th,
+    .tabel-scroll td,
+    .tabel-scroll tr {
+      display: block;
+    }
+    .tabel-scroll thead { display: none; }
+    .tabel-scroll tbody tr {
+      border: 1px solid var(--paper-line);
+      border-radius: 6px;
+      margin-bottom: 10px;
+      padding: 2px 12px;
+    }
+    .tabel-scroll tbody tr:last-child { margin-bottom: 0; }
+    .tabel-scroll tbody td {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--paper-line);
+      white-space: normal;
+    }
+    .tabel-scroll tbody td:last-child { border-bottom: none; }
+    .tabel-scroll tbody td::before {
+      content: attr(data-label);
+      font-weight: 600;
+      color: var(--ink-soft);
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+  }
+
   @media (max-width: 480px) {
     form { grid-template-columns: 1fr; }
     .saldo-hero .angka { font-size: 32px; }
+    section.card { padding: 16px; }
+    .saldo-hero { padding: 16px 18px; }
   }
 </style>
 </head>
@@ -325,7 +382,7 @@
   </div>
 
   <section class="card">
-    <h2>Tambah transaksi</h2>
+    <h2 id="judulFormTransaksi">Tambah transaksi</h2>
     <form id="formTransaksi">
       <div>
         <label for="tanggal">Tanggal</label>
@@ -334,8 +391,8 @@
       <div>
         <label for="jenis">Jenis</label>
         <select id="jenis">
+          <option value="Keluar" selected>Uang keluar</option>
           <option value="Masuk">Uang masuk</option>
-          <option value="Keluar">Uang keluar</option>
         </select>
       </div>
       <div class="full">
@@ -347,6 +404,7 @@
         <input type="number" id="jumlah" min="1" step="1" placeholder="0" required>
       </div>
       <button type="submit" id="tombolSimpan">Simpan transaksi</button>
+      <button type="button" id="tombolBatalEdit" class="btn-secondary" style="display:none" onclick="batalEditTransaksi()">Batal edit</button>
       <div class="pesan" id="pesan"></div>
     </form>
   </section>
@@ -356,7 +414,7 @@
       <h2>Riwayat uang masuk</h2>
       <button type="button" class="pdf-btn" onclick="unduhPDF('Masuk')">Unduh PDF</button>
     </div>
-    <div id="tabelMasuk">
+    <div id="tabelMasuk" class="tabel-scroll">
       <p class="kosong">Memuat data...</p>
     </div>
     <div class="pagination" id="paginasiMasuk"></div>
@@ -367,7 +425,7 @@
       <h2>Riwayat uang keluar</h2>
       <button type="button" class="pdf-btn" onclick="unduhPDF('Keluar')">Unduh PDF</button>
     </div>
-    <div id="tabelKeluar">
+    <div id="tabelKeluar" class="tabel-scroll">
       <p class="kosong">Memuat data...</p>
     </div>
     <div class="pagination" id="paginasiKeluar"></div>
@@ -400,9 +458,20 @@
         <label for="namaArsip">Nama arsip (opsional)</label>
         <input type="text" id="namaArsip" placeholder="Contoh: Triwulan 1 2026">
       </div>
-      <button type="submit" id="tombolArsipkan">Arsipkan transaksi</button>
+      <button type="submit" id="tombolArsipkan">Lihat preview</button>
       <div class="pesan" id="pesanArsip"></div>
     </form>
+  </section>
+
+  <section class="card" id="kartuPreviewArsip" style="display:none">
+    <div class="card-head">
+      <h2 id="judulPreviewArsip">Preview arsip</h2>
+      <button type="button" class="pdf-btn" onclick="batalPreviewArsip()">Batal</button>
+    </div>
+    <div class="ringkasan" id="ringkasanPreviewArsip" style="margin-bottom:16px"></div>
+    <div id="tabelPreviewArsip" class="tabel-scroll"></div>
+    <div class="pagination" id="paginasiPreviewArsip"></div>
+    <button type="button" id="tombolKonfirmasiArsip" style="margin-top:16px" onclick="konfirmasiArsipkan()">Konfirmasi &amp; arsipkan</button>
   </section>
 
   <section class="card">
@@ -415,13 +484,13 @@
   <section class="card" id="kartuDetailArsip" style="display:none">
     <div class="card-head">
       <h2 id="judulDetailArsip">Detail arsip</h2>
-      <div style="display:flex; gap:8px">
+      <div class="flex-aksi">
         <button type="button" class="pdf-btn" onclick="unduhPDFDetailArsip()">Unduh PDF</button>
         <button type="button" class="pdf-btn" onclick="tutupDetailArsip()">← Kembali ke daftar</button>
       </div>
     </div>
     <div class="ringkasan" id="ringkasanDetailArsip" style="margin-bottom:16px"></div>
-    <div id="tabelDetailArsip"></div>
+    <div id="tabelDetailArsip" class="tabel-scroll"></div>
     <div class="pagination" id="paginasiDetailArsip"></div>
   </section>
 
@@ -433,7 +502,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 <script>
   // Tempel URL web app Apps Script Anda di sini setelah deploy.
-  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxmzeWiS3X7QNsF7dRm0Elzw0XZVdM1c1dLVmpLu9nKJxalLbW2oSmgLxNMjRdHUsx9/exec';
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzwR0K15bt-_fiS1MKDSt0e_NOccwWLIArWny62AmFDnhhz1bPOWjz74S8jEkgSSA9Y/exec';
 
   const formatRupiah = (angka) =>
     new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka || 0);
@@ -496,10 +565,15 @@
 
     const baris = potongan.map((t) => `
       <tr>
-        <td>${formatTanggal(t.tanggal)}</td>
-        <td>${escapeHtml(t.keterangan)}</td>
-        <td class="angka ${kelasJenis}">${formatRupiah(t.jumlah)}</td>
-        <td><button class="hapus-btn" onclick="hapusTransaksi('${t.id}')">Hapus</button></td>
+        <td data-label="Tanggal">${formatTanggal(t.tanggal)}</td>
+        <td data-label="Keterangan">${escapeHtml(t.keterangan)}</td>
+        <td class="angka ${kelasJenis}" data-label="Jumlah">${formatRupiah(t.jumlah)}</td>
+        <td data-label="">
+          <span class="flex-aksi">
+            ${t.bolehEdit ? `<button class="hapus-btn" onclick="mulaiEditTransaksi('${t.id}')">Edit</button>` : ''}
+            <button class="hapus-btn" onclick="hapusTransaksi('${t.id}')">Hapus</button>
+          </span>
+        </td>
       </tr>
     `).join('');
 
@@ -549,6 +623,14 @@
       headStyles: { fillColor: warnaHead }
     });
 
+    const totalJumlah = list.reduce((jumlah, t) => jumlah + Number(t.jumlah), 0);
+    doc.autoTable({
+      startY: doc.lastAutoTable.finalY + 8,
+      body: [[`Total uang ${jenis === 'Masuk' ? 'masuk' : 'keluar'}`, formatRupiah(totalJumlah)]],
+      styles: { fontSize: 9, fontStyle: 'bold' },
+      theme: 'plain'
+    });
+
     doc.save(`riwayat-uang-${jenis.toLowerCase()}.pdf`);
   }
 
@@ -565,19 +647,69 @@
     setTimeout(() => el.classList.remove('tampil'), 4000);
   }
 
+  let transaksiSedangDiedit = null;
+  let arsipIdSedangDiedit = null;
+
+  function cariTransaksi(id) {
+    return dataMasuk.find((t) => t.id === id) || dataKeluar.find((t) => t.id === id);
+  }
+
+  // Mengubah nilai tanggal (string polos 'yyyy-MM-dd' atau datetime ISO dari
+  // sheet) menjadi format yang bisa dipakai langsung oleh <input type="date">.
+  function tanggalKeInputValue_(nilai) {
+    if (!nilai) return '';
+    const s = String(nilai);
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.substring(0, 10);
+    const d = new Date(s);
+    return isNaN(d) ? '' : d.toISOString().substring(0, 10);
+  }
+
+  function mulaiEditTransaksi(id) {
+    const dariArsip = dataDetailArsip.some((t) => t.id === id);
+    const t = dariArsip ? dataDetailArsip.find((t) => t.id === id) : cariTransaksi(id);
+    if (!t) return;
+
+    transaksiSedangDiedit = id;
+    arsipIdSedangDiedit = dariArsip ? arsipIdAktif : null;
+
+    document.getElementById('tanggal').value = tanggalKeInputValue_(t.tanggal);
+    document.getElementById('jenis').value = t.jenis;
+    document.getElementById('keterangan').value = t.keterangan;
+    document.getElementById('jumlah').value = t.jumlah;
+
+    document.getElementById('judulFormTransaksi').textContent = 'Edit transaksi';
+    document.getElementById('tombolSimpan').textContent = 'Simpan perubahan';
+    document.getElementById('tombolBatalEdit').style.display = 'block';
+
+    pindahTab('transaksi');
+    document.getElementById('formTransaksi').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function batalEditTransaksi() {
+    transaksiSedangDiedit = null;
+    arsipIdSedangDiedit = null;
+    document.getElementById('formTransaksi').reset();
+    document.getElementById('tanggal').valueAsDate = new Date();
+    document.getElementById('judulFormTransaksi').textContent = 'Tambah transaksi';
+    document.getElementById('tombolSimpan').textContent = 'Simpan transaksi';
+    document.getElementById('tombolBatalEdit').style.display = 'none';
+  }
+
   document.getElementById('formTransaksi').addEventListener('submit', async (e) => {
     e.preventDefault();
     const tombol = document.getElementById('tombolSimpan');
+    const sedangEdit = !!transaksiSedangDiedit;
     tombol.disabled = true;
     tombol.textContent = 'Menyimpan...';
 
     const payload = {
-      action: 'tambah',
+      action: sedangEdit ? 'edit' : 'tambah',
       tanggal: document.getElementById('tanggal').value,
       jenis: document.getElementById('jenis').value,
       keterangan: document.getElementById('keterangan').value,
       jumlah: document.getElementById('jumlah').value
     };
+    if (sedangEdit) payload.id = transaksiSedangDiedit;
 
     try {
       // Content-Type text/plain menghindari CORS preflight yang tidak didukung Apps Script.
@@ -589,10 +721,15 @@
       const hasil = await res.json();
 
       if (hasil.success) {
-        tampilkanPesan('Transaksi tersimpan.', 'sukses');
-        document.getElementById('formTransaksi').reset();
-        document.getElementById('tanggal').valueAsDate = new Date();
+        tampilkanPesan(sedangEdit ? 'Perubahan tersimpan.' : 'Transaksi tersimpan.', 'sukses');
+        const kembaliKeArsip = arsipIdSedangDiedit;
+        batalEditTransaksi();
         await muatData();
+        if (kembaliKeArsip) {
+          await muatDaftarArsip();
+          pindahTab('arsip');
+          await lihatDetailArsip(kembaliKeArsip);
+        }
       } else {
         tampilkanPesan(hasil.error || 'Gagal menyimpan transaksi.', 'gagal');
       }
@@ -600,7 +737,7 @@
       tampilkanPesan('Gagal terhubung ke server. Coba lagi.', 'gagal');
     } finally {
       tombol.disabled = false;
-      tombol.textContent = 'Simpan transaksi';
+      tombol.textContent = transaksiSedangDiedit ? 'Simpan perubahan' : 'Simpan transaksi';
     }
   });
 
@@ -648,20 +785,31 @@
     setTimeout(() => el.classList.remove('tampil'), 4000);
   }
 
-  document.getElementById('formArsip').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const tombol = document.getElementById('tombolArsipkan');
-    tombol.disabled = true;
-    tombol.textContent = 'Memproses...';
+  let payloadArsipPending = null;
+  let dataPreviewArsip = [];
+  let halamanPreviewArsip = 1;
 
+  function susunPayloadArsip_() {
     const mode = document.querySelector('input[name="modeArsip"]:checked').value;
-    const payload = { action: 'arsipkan', mode, nama: document.getElementById('namaArsip').value };
+    const payload = { mode, nama: document.getElementById('namaArsip').value };
     if (mode === 'bulan') {
       payload.bulan = document.getElementById('bulanArsip').value;
     } else {
       payload.tanggalMulai = document.getElementById('tanggalArsipMulai').value;
       payload.tanggalSelesai = document.getElementById('tanggalArsipSelesai').value;
     }
+    return payload;
+  }
+
+  // Submit form hanya MEMUAT PREVIEW dulu (tidak langsung mengarsipkan),
+  // supaya pengguna bisa memeriksa transaksi mana saja yang akan terdampak.
+  document.getElementById('formArsip').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const tombol = document.getElementById('tombolArsipkan');
+    tombol.disabled = true;
+    tombol.textContent = 'Memuat preview...';
+
+    const payload = { action: 'arsipPreview', ...susunPayloadArsip_() };
 
     try {
       const res = await fetch(APPS_SCRIPT_URL, {
@@ -671,9 +819,101 @@
       });
       const hasil = await res.json();
 
+      if (!hasil.success) {
+        tampilkanPesanArsip(hasil.error || 'Gagal memuat preview.', 'gagal');
+      } else if (!hasil.transaksi.length) {
+        tampilkanPesanArsip('Tidak ada transaksi aktif pada periode tersebut.', 'gagal');
+      } else {
+        payloadArsipPending = { action: 'arsipkan', ...susunPayloadArsip_() };
+        dataPreviewArsip = hasil.transaksi;
+        halamanPreviewArsip = 1;
+
+        const namaTampil = (document.getElementById('namaArsip').value || '').trim() || hasil.namaOtomatis;
+        document.getElementById('judulPreviewArsip').textContent = `Preview: ${namaTampil}`;
+        document.getElementById('ringkasanPreviewArsip').innerHTML = `
+          <div class="stat masuk">
+            <div class="label">Total uang masuk</div>
+            <div class="nilai">${formatRupiah(hasil.totalMasuk)}</div>
+          </div>
+          <div class="stat keluar">
+            <div class="label">Total uang keluar</div>
+            <div class="nilai">${formatRupiah(hasil.totalKeluar)}</div>
+          </div>
+        `;
+        renderTabelPreviewArsip();
+
+        document.getElementById('kartuPreviewArsip').style.display = 'block';
+        document.getElementById('kartuPreviewArsip').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } catch (err) {
+      tampilkanPesanArsip('Gagal terhubung ke server. Coba lagi.', 'gagal');
+    } finally {
+      tombol.disabled = false;
+      tombol.textContent = 'Lihat preview';
+    }
+  });
+
+  function renderTabelPreviewArsip() {
+    const kontainer = document.getElementById('tabelPreviewArsip');
+    const paginasi = document.getElementById('paginasiPreviewArsip');
+
+    const totalHalaman = Math.max(1, Math.ceil(dataPreviewArsip.length / UKURAN_HALAMAN));
+    const mulai = (halamanPreviewArsip - 1) * UKURAN_HALAMAN;
+    const potongan = dataPreviewArsip.slice(mulai, mulai + UKURAN_HALAMAN);
+
+    const baris = potongan.map((t) => `
+      <tr>
+        <td data-label="Tanggal">${formatTanggal(t.tanggal)}</td>
+        <td data-label="Keterangan">${escapeHtml(t.keterangan)}</td>
+        <td data-label="Jenis" class="${t.jenis === 'Masuk' ? 'jenis-masuk' : 'jenis-keluar'}">${t.jenis === 'Masuk' ? 'Masuk' : 'Keluar'}</td>
+        <td class="angka" data-label="Jumlah">${formatRupiah(t.jumlah)}</td>
+      </tr>
+    `).join('');
+
+    kontainer.innerHTML = `
+      <table>
+        <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Jumlah</th></tr></thead>
+        <tbody>${baris}</tbody>
+      </table>
+    `;
+
+    paginasi.innerHTML = totalHalaman > 1 ? `
+      <button type="button" ${halamanPreviewArsip <= 1 ? 'disabled' : ''} onclick="gantiHalamanPreview(-1)">← Sebelumnya</button>
+      <span>Halaman ${halamanPreviewArsip} dari ${totalHalaman}</span>
+      <button type="button" ${halamanPreviewArsip >= totalHalaman ? 'disabled' : ''} onclick="gantiHalamanPreview(1)">Selanjutnya →</button>
+    ` : '';
+  }
+
+  function gantiHalamanPreview(arah) {
+    halamanPreviewArsip += arah;
+    renderTabelPreviewArsip();
+  }
+
+  function batalPreviewArsip() {
+    payloadArsipPending = null;
+    dataPreviewArsip = [];
+    document.getElementById('kartuPreviewArsip').style.display = 'none';
+  }
+
+  // Dipanggil setelah pengguna memeriksa preview dan menekan "Konfirmasi & arsipkan".
+  async function konfirmasiArsipkan() {
+    if (!payloadArsipPending) return;
+    const tombol = document.getElementById('tombolKonfirmasiArsip');
+    tombol.disabled = true;
+    tombol.textContent = 'Memproses...';
+
+    try {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payloadArsipPending)
+      });
+      const hasil = await res.json();
+
       if (hasil.success) {
         tampilkanPesanArsip(`${hasil.jumlah} transaksi diarsipkan ke "${hasil.nama}".`, 'sukses');
         document.getElementById('namaArsip').value = '';
+        batalPreviewArsip();
         await muatDaftarArsip();
         await muatData();
       } else {
@@ -683,9 +923,9 @@
       tampilkanPesanArsip('Gagal terhubung ke server. Coba lagi.', 'gagal');
     } finally {
       tombol.disabled = false;
-      tombol.textContent = 'Arsipkan transaksi';
+      tombol.textContent = 'Konfirmasi & arsipkan';
     }
-  });
+  }
 
   let daftarArsipTerkini = [];
 
@@ -708,7 +948,7 @@
             <div class="arsip-nama">${escapeHtml(a.nama)}</div>
             <div class="arsip-meta">${formatTanggal(a.tanggalMulai)} – ${formatTanggal(a.tanggalSelesai)} · ${a.jumlahTransaksi} transaksi</div>
           </div>
-          <div style="display:flex; gap:8px">
+          <div class="flex-aksi">
             <button type="button" class="pdf-btn" onclick="lihatDetailArsip('${a.arsipId}')">Lihat</button>
             <button type="button" class="pdf-btn" onclick="unduhPDFArsip('${a.arsipId}')">Unduh PDF</button>
           </div>
@@ -721,12 +961,14 @@
 
   let dataDetailArsip = [];
   let halamanDetailArsip = 1;
+  let arsipIdAktif = null;
   let namaArsipAktif = '';
   let totalMasukDetailArsip = 0;
   let totalKeluarDetailArsip = 0;
 
   async function lihatDetailArsip(arsipId) {
     const info = daftarArsipTerkini.find((a) => a.arsipId === arsipId);
+    arsipIdAktif = arsipId;
     namaArsipAktif = info ? info.nama : 'Arsip';
     document.getElementById('judulDetailArsip').textContent = info ? `Arsip: ${info.nama}` : 'Detail arsip';
     document.getElementById('kartuDetailArsip').style.display = 'block';
@@ -776,16 +1018,21 @@
 
     const baris = potongan.map((t) => `
       <tr>
-        <td>${formatTanggal(t.tanggal)}</td>
-        <td>${escapeHtml(t.keterangan)}</td>
-        <td class="${t.jenis === 'Masuk' ? 'jenis-masuk' : 'jenis-keluar'}">${t.jenis === 'Masuk' ? 'Masuk' : 'Keluar'}</td>
-        <td class="angka">${formatRupiah(t.jumlah)}</td>
+        <td data-label="Tanggal">${formatTanggal(t.tanggal)}</td>
+        <td data-label="Keterangan">${escapeHtml(t.keterangan)}</td>
+        <td data-label="Jenis" class="${t.jenis === 'Masuk' ? 'jenis-masuk' : 'jenis-keluar'}">${t.jenis === 'Masuk' ? 'Masuk' : 'Keluar'}</td>
+        <td class="angka" data-label="Jumlah">${formatRupiah(t.jumlah)}</td>
+        <td data-label="">
+          <span class="flex-aksi">
+            <button class="hapus-btn" onclick="mulaiEditTransaksi('${t.id}')">Edit</button>
+          </span>
+        </td>
       </tr>
     `).join('');
 
     kontainer.innerHTML = `
       <table>
-        <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Jumlah</th></tr></thead>
+        <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Jumlah</th><th></th></tr></thead>
         <tbody>${baris}</tbody>
       </table>
     `;
