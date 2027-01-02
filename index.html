@@ -4,7 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buku Kas Digital</title>
+<script>
+  // Terapkan tema tersimpan sebelum halaman digambar agar tidak berkedip.
+  try { document.documentElement.dataset.theme = localStorage.getItem('temaBukuKas') || 'klasik'; } catch (e) {}
+</script>
 <style>
+  /* ===== Tema ===== */
   :root {
     --paper: #F2F4EF;
     --paper-line: #D9D4C8;
@@ -15,6 +20,51 @@
     --keluar: #9C3B2B;
     --keluar-bg: #F4E6E1;
     --card: #FFFFFF;
+    --input-bg: #FFFFFF;
+    --btn-bg: #1C2B33;
+    --btn-ink: #FFFFFF;
+    --hero-bg: #FFFFFF;
+    --hero-ink: #1C2B33;
+    --hero-soft: #5B6A6E;
+    --radius: 6px;
+    --border: 1px;
+    --shadow: none;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-head: Georgia, "Times New Roman", serif;
+    color-scheme: light;
+  }
+  :root[data-theme="malam"] {
+    --paper: #131A24; --paper-line: #2E3A4B; --ink: #E6ECF3; --ink-soft: #9AA8BA;
+    --masuk: #7FD6B0; --masuk-bg: #17332C; --keluar: #F2A08C; --keluar-bg: #3A2226;
+    --card: #1B2431; --input-bg: #131A24; --btn-bg: #8FB8F0; --btn-ink: #101720;
+    --hero-bg: #223047; --hero-ink: #F2F6FB; --hero-soft: #AFBDD0;
+    --radius: 10px;
+    color-scheme: dark;
+  }
+  :root[data-theme="samudra"] {
+    --paper: #E9F3F8; --paper-line: #C3DBE7; --ink: #0C3552; --ink-soft: #4A6C82;
+    --masuk: #0B6455; --masuk-bg: #D8F0E9; --keluar: #A63D32; --keluar-bg: #FBE7E3;
+    --card: #FFFFFF; --btn-bg: #0E6693; --btn-ink: #FFFFFF;
+    --hero-bg: #0E5075; --hero-ink: #FFFFFF; --hero-soft: #C4E2F1;
+    --radius: 16px;
+    --font-head: "Trebuchet MS", "Segoe UI", sans-serif;
+  }
+  :root[data-theme="sakura"] {
+    --paper: #FBEFF3; --paper-line: #EFCFDA; --ink: #4A1F36; --ink-soft: #855A6F;
+    --masuk: #2E6449; --masuk-bg: #E3F1E8; --keluar: #A92F4E; --keluar-bg: #FBE1E8;
+    --card: #FFFAFB; --btn-bg: #A8416A; --btn-ink: #FFFFFF;
+    --hero-bg: #F6D3DF; --hero-ink: #4A1F36; --hero-soft: #7A4560;
+    --radius: 22px;
+    --font-head: "Palatino Linotype", Palatino, "Book Antiqua", serif;
+  }
+  :root[data-theme="retro"] {
+    --paper: #F6E7B4; --paper-line: #2B2118; --ink: #2B2118; --ink-soft: #5F4B35;
+    --masuk: #175238; --masuk-bg: #CFE3BD; --keluar: #93281A; --keluar-bg: #F3C3A6;
+    --card: #FFF8E1; --input-bg: #FFFDF3; --btn-bg: #2B2118; --btn-ink: #FFF8E1;
+    --hero-bg: #F2A93B; --hero-ink: #2B2118; --hero-soft: #3D2E1E;
+    --radius: 0px; --border: 2px; --shadow: 4px 4px 0 #2B2118;
+    --font-body: "Courier New", Courier, monospace;
+    --font-head: "Courier New", Courier, monospace;
   }
 
   * { box-sizing: border-box; }
@@ -23,7 +73,7 @@
     margin: 0;
     background: var(--paper);
     color: var(--ink);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--font-body);
     line-height: 1.5;
   }
 
@@ -40,7 +90,7 @@
   }
 
   h1 {
-    font-family: Georgia, "Times New Roman", serif;
+    font-family: var(--font-head);
     font-size: 28px;
     font-weight: 600;
     margin: 0 0 4px;
@@ -54,21 +104,23 @@
   }
 
   .saldo-hero {
-    background: var(--card);
-    border: 1px solid var(--paper-line);
-    border-radius: 6px;
+    background: var(--hero-bg);
+    color: var(--hero-ink);
+    box-shadow: var(--shadow);
+    border: var(--border) solid var(--paper-line);
+    border-radius: var(--radius);
     padding: 20px 24px;
     margin-bottom: 14px;
   }
 
   .saldo-hero .label {
     font-size: 13px;
-    color: var(--ink-soft);
+    color: var(--hero-soft);
     margin-bottom: 6px;
   }
 
   .saldo-hero .angka {
-    font-family: Georgia, "Times New Roman", serif;
+    font-family: var(--font-head);
     font-size: 40px;
     font-variant-numeric: tabular-nums;
   }
@@ -81,8 +133,8 @@
   }
 
   .stat {
-    border: 1px solid var(--paper-line);
-    border-radius: 6px;
+    border: var(--border) solid var(--paper-line);
+    border-radius: var(--radius);
     padding: 14px 16px;
   }
 
@@ -99,9 +151,10 @@
   .stat.keluar .nilai { color: var(--keluar); }
 
   section.card {
+    box-shadow: var(--shadow);
     background: var(--card);
-    border: 1px solid var(--paper-line);
-    border-radius: 6px;
+    border: var(--border) solid var(--paper-line);
+    border-radius: var(--radius);
     padding: 20px;
     margin-bottom: 24px;
   }
@@ -130,11 +183,11 @@
   input, select {
     width: 100%;
     padding: 9px 10px;
-    border: 1px solid var(--paper-line);
-    border-radius: 4px;
+    border: var(--border) solid var(--paper-line);
+    border-radius: min(var(--radius), 10px);
     font-size: 14px;
     font-family: inherit;
-    background: #fff;
+    background: var(--input-bg);
     color: var(--ink);
   }
 
@@ -146,10 +199,10 @@
   button {
     grid-column: 1 / -1;
     padding: 11px;
-    background: var(--ink);
-    color: #fff;
+    background: var(--btn-bg);
+    color: var(--btn-ink);
     border: none;
-    border-radius: 4px;
+    border-radius: min(var(--radius), 10px);
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
@@ -163,7 +216,7 @@
     grid-column: 1 / -1;
     font-size: 13px;
     padding: 8px 10px;
-    border-radius: 4px;
+    border-radius: min(var(--radius), 10px);
     display: none;
   }
   .pesan.tampil { display: block; }
@@ -207,7 +260,7 @@
     font-weight: 500;
     background: transparent;
     color: var(--ink);
-    border: 1px solid var(--paper-line);
+    border: var(--border) solid var(--paper-line);
   }
   .pdf-btn:hover { background: var(--paper); opacity: 1; }
 
@@ -227,7 +280,7 @@
     font-size: 13px;
     background: transparent;
     color: var(--ink);
-    border: 1px solid var(--paper-line);
+    border: var(--border) solid var(--paper-line);
   }
   .pagination button:hover { background: var(--paper); opacity: 1; }
   .pagination button:disabled { opacity: 0.35; cursor: default; }
@@ -292,7 +345,7 @@
   .btn-secondary {
     background: transparent;
     color: var(--ink-soft);
-    border: 1px solid var(--paper-line);
+    border: var(--border) solid var(--paper-line);
     margin-top: 4px;
   }
   .btn-secondary:hover { background: var(--paper); opacity: 1; }
@@ -317,8 +370,8 @@
     }
     .tabel-scroll thead { display: none; }
     .tabel-scroll tbody tr {
-      border: 1px solid var(--paper-line);
-      border-radius: 6px;
+      border: var(--border) solid var(--paper-line);
+      border-radius: var(--radius);
       margin-bottom: 10px;
       padding: 2px 12px;
     }
@@ -347,7 +400,45 @@
     .saldo-hero .angka { font-size: 32px; }
     section.card { padding: 16px; }
     .saldo-hero { padding: 16px 18px; }
+    .ringkasan .stat { padding: 10px; }
+    .ringkasan .stat .nilai { font-size: clamp(13px, 3.9vw, 16px); }
   }
+  /* ===== Saldo, arsip, pengaturan ===== */
+  .saldo-hero .awal { font-size: 13px; color: var(--hero-soft); margin-top: 4px; }
+  .stat.netral { background: var(--card); }
+  .stat .nilai { overflow-wrap: anywhere; }
+
+  .arsip-item > .arsip-saldo {
+    flex-basis: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .arsip-saldo dt { font-size: 12px; color: var(--ink-soft); }
+  .arsip-saldo dd { margin: 0; font-size: 14px; font-weight: 600; }
+  .arsip-saldo .masuk { color: var(--masuk); }
+  .arsip-saldo .keluar { color: var(--keluar); }
+  .catatan { font-size: 12.5px; color: var(--ink-soft); margin: 0 0 12px; }
+  .arsip-item > .catatan { flex-basis: 100%; margin: 0; }
+  @media (max-width: 560px) { .arsip-item > .arsip-saldo { grid-template-columns: 1fr 1fr; } }
+
+  .opsi {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 12px 0; margin: 0; color: var(--ink); font-size: 14px; cursor: pointer;
+    border-bottom: var(--border) solid var(--paper-line);
+  }
+  .opsi input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--btn-bg); }
+  .opsi small { display: block; color: var(--ink-soft); }
+
+  .daftar-tema { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+  .daftar-tema button {
+    grid-column: unset; padding: 10px; text-align: left;
+    border: 2px solid transparent; border-radius: 8px;
+  }
+  .daftar-tema button[aria-pressed="true"] { border-color: var(--ink); }
+  .daftar-tema span { display: block; height: 10px; width: 60%; margin-top: 8px; border-radius: 3px; }
 </style>
 </head>
 <body>
@@ -361,6 +452,7 @@
   <div class="tabs">
     <button type="button" class="tab-btn aktif" id="tabBtnTransaksi" onclick="pindahTab('transaksi')">Transaksi</button>
     <button type="button" class="tab-btn" id="tabBtnArsip" onclick="pindahTab('arsip')">Arsip</button>
+    <button type="button" class="tab-btn" id="tabBtnPengaturan" onclick="pindahTab('pengaturan')">Pengaturan</button>
   </div>
 
   <div id="tabTransaksi">
@@ -368,6 +460,7 @@
   <div class="saldo-hero">
     <div class="label">Saldo saat ini</div>
     <div class="angka" id="saldoAkhir">Rp 0</div>
+    <div class="awal" id="saldoAwalBulan"></div>
   </div>
 
   <div class="ringkasan">
@@ -496,13 +589,37 @@
 
   </div>
 
+  <div id="tabPengaturan" style="display:none">
+    <section class="card">
+      <h2>Saldo awal</h2>
+      <label class="opsi">
+        <input type="checkbox" id="bawaBulanan" disabled>
+        <span>Bawa sisa saldo akhir bulan
+          <small>Sisa saldo menjadi saldo awal bulan berikutnya. Jika nonaktif, setiap bulan mulai dari Rp 0.</small></span>
+      </label>
+      <label class="opsi">
+        <input type="checkbox" id="bawaTahunan" disabled>
+        <span>Bawa sisa saldo akhir tahun
+          <small>Sisa saldo Desember menjadi saldo awal Januari. Jika nonaktif, Januari mulai dari Rp 0.</small></span>
+      </label>
+      <p class="catatan" style="margin-top:12px">Berlaku untuk semua periode, termasuk yang sudah lewat dan arsip. Data transaksi tidak dihapus.</p>
+      <button type="button" id="tombolPengaturan" style="width:100%" onclick="simpanPengaturan()" disabled>Simpan pengaturan saldo</button>
+      <div class="pesan" id="pesanPengaturan" style="margin-top:12px"></div>
+    </section>
+    <section class="card">
+      <h2>Tema tampilan</h2>
+      <div class="daftar-tema" id="daftarTema"></div>
+      <p class="catatan" style="margin:12px 0 0">Tema tersimpan di perangkat ini saja.</p>
+    </section>
+  </div>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 <script>
   // Tempel URL web app Apps Script Anda di sini setelah deploy.
-  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzwR0K15bt-_fiS1MKDSt0e_NOccwWLIArWny62AmFDnhhz1bPOWjz74S8jEkgSSA9Y/exec';
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyTQbXNVM1V3iPtOS-Fauhn-1IJKWYWGEsu0wH5CE9YaUsHBwJaD5E9X05iX7YvBf07/exec';
 
   const formatRupiah = (angka) =>
     new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka || 0);
@@ -515,6 +632,92 @@
   };
 
   const UKURAN_HALAMAN = 5;
+
+  // Tanggal hari ini menurut jam perangkat (toISOString memakai UTC, bisa meleset sehari).
+  const hariIniLokal = () => {
+    const d = new Date();
+    return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  };
+
+  const TEMA = [
+    ['klasik', 'Klasik', '#F2F4EF', '#1C2B33', '#1F4D3D'],
+    ['malam', 'Malam', '#1B2431', '#E6ECF3', '#8FB8F0'],
+    ['samudra', 'Samudra', '#E9F3F8', '#0C3552', '#0E6693'],
+    ['sakura', 'Sakura', '#FBEFF3', '#4A1F36', '#A8416A'],
+    ['retro', 'Retro', '#F6E7B4', '#2B2118', '#F2A93B']
+  ];
+
+  function renderTema() {
+    const aktif = document.documentElement.dataset.theme || 'klasik';
+    document.getElementById('daftarTema').innerHTML = TEMA.map(([id, nama, latar, teks, aksen]) => `
+      <button type="button" aria-pressed="${id === aktif}" style="background:${latar};color:${teks}" onclick="pilihTema('${id}')">
+        ${nama}<span style="background:${aksen}"></span>
+      </button>`).join('');
+  }
+
+  function pilihTema(id) {
+    document.documentElement.dataset.theme = id;
+    try { localStorage.setItem('temaBukuKas', id); } catch (e) {}
+    renderTema();
+  }
+
+  function tampilkanPengaturan_(p) {
+    const ada = !!p;
+    ['bawaBulanan', 'bawaTahunan'].forEach((k) => {
+      const el = document.getElementById(k);
+      el.disabled = !ada;
+      if (ada) el.checked = p[k];
+    });
+    document.getElementById('tombolPengaturan').disabled = !ada;
+    if (!ada) {
+      const el = document.getElementById('pesanPengaturan');
+      el.textContent = 'Backend masih versi lama. Perbarui Code.gs lalu deploy versi baru.';
+      el.className = 'pesan tampil gagal';
+    }
+  }
+
+  async function simpanPengaturan() {
+    const tombol = document.getElementById('tombolPengaturan');
+    const pesan = document.getElementById('pesanPengaturan');
+    tombol.disabled = true;
+    tombol.textContent = 'Menyimpan...';
+    try {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'simpanPengaturan',
+          bawaBulanan: document.getElementById('bawaBulanan').checked,
+          bawaTahunan: document.getElementById('bawaTahunan').checked
+        })
+      });
+      const hasil = await res.json();
+      if (!hasil.success) throw new Error(hasil.error);
+      await muatData();
+      tutupDetailArsip();
+      batalPreviewArsip();
+      pesan.textContent = 'Pengaturan saldo tersimpan.';
+      pesan.className = 'pesan tampil sukses';
+    } catch (err) {
+      pesan.textContent = 'Gagal menyimpan pengaturan. Coba lagi.';
+      pesan.className = 'pesan tampil gagal';
+    } finally {
+      tombol.disabled = false;
+      tombol.textContent = 'Simpan pengaturan saldo';
+    }
+  }
+
+  function htmlRingkasan_(d) {
+    const kotak = (kelas, label, nilai) =>
+      `<div class="stat ${kelas}"><div class="label">${label}</div><div class="nilai">${formatRupiah(nilai)}</div></div>`;
+    return kotak('netral', 'Saldo awal', d.saldoAwal)
+      + kotak('masuk', 'Total uang masuk', d.totalMasuk)
+      + kotak('keluar', 'Total uang keluar', d.totalKeluar)
+      + kotak('netral', 'Sisa saldo', d.sisaSaldo)
+      + (d.seimbang === false ? `<p class="catatan" style="grid-column:1/-1;margin:0">${CATATAN_SELISIH}</p>` : '');
+  }
+
+  const CATATAN_SELISIH = 'Sisa saldo tidak sama dengan saldo awal + masuk − keluar karena ada transaksi lain di periode ini atau saldo direset di tengah periode.';
   let dataMasuk = [];
   let dataKeluar = [];
   let halamanMasuk = 1;
@@ -530,6 +733,9 @@
       document.getElementById('saldoAkhir').textContent = formatRupiah(data.saldoAkhir);
       document.getElementById('totalMasuk').textContent = formatRupiah(data.totalMasuk);
       document.getElementById('totalKeluar').textContent = formatRupiah(data.totalKeluar);
+      document.getElementById('saldoAwalBulan').textContent =
+        data.pengaturan ? `Saldo awal bulan ini: ${formatRupiah(data.saldoAwalBulan)}` : '';
+      tampilkanPengaturan_(data.pengaturan);
 
       const semua = data.transaksi || [];
       dataMasuk = semua.filter((t) => t.jenis === 'Masuk');
@@ -689,7 +895,7 @@
     transaksiSedangDiedit = null;
     arsipIdSedangDiedit = null;
     document.getElementById('formTransaksi').reset();
-    document.getElementById('tanggal').valueAsDate = new Date();
+    document.getElementById('tanggal').value = hariIniLokal();
     document.getElementById('judulFormTransaksi').textContent = 'Tambah transaksi';
     document.getElementById('tombolSimpan').textContent = 'Simpan transaksi';
     document.getElementById('tombolBatalEdit').style.display = 'none';
@@ -761,12 +967,11 @@
   }
 
   function pindahTab(tab) {
-    const isTransaksi = tab === 'transaksi';
-    document.getElementById('tabTransaksi').style.display = isTransaksi ? 'block' : 'none';
-    document.getElementById('tabArsip').style.display = isTransaksi ? 'none' : 'block';
-    document.getElementById('tabBtnTransaksi').classList.toggle('aktif', isTransaksi);
-    document.getElementById('tabBtnArsip').classList.toggle('aktif', !isTransaksi);
-    if (!isTransaksi) muatDaftarArsip();
+    [['transaksi', 'Transaksi'], ['arsip', 'Arsip'], ['pengaturan', 'Pengaturan']].forEach(([id, nama]) => {
+      document.getElementById('tab' + nama).style.display = tab === id ? 'block' : 'none';
+      document.getElementById('tabBtn' + nama).classList.toggle('aktif', tab === id);
+    });
+    if (tab === 'arsip') muatDaftarArsip();
   }
 
   document.querySelectorAll('input[name="modeArsip"]').forEach((radio) => {
@@ -830,16 +1035,7 @@
 
         const namaTampil = (document.getElementById('namaArsip').value || '').trim() || hasil.namaOtomatis;
         document.getElementById('judulPreviewArsip').textContent = `Preview: ${namaTampil}`;
-        document.getElementById('ringkasanPreviewArsip').innerHTML = `
-          <div class="stat masuk">
-            <div class="label">Total uang masuk</div>
-            <div class="nilai">${formatRupiah(hasil.totalMasuk)}</div>
-          </div>
-          <div class="stat keluar">
-            <div class="label">Total uang keluar</div>
-            <div class="nilai">${formatRupiah(hasil.totalKeluar)}</div>
-          </div>
-        `;
+        document.getElementById('ringkasanPreviewArsip').innerHTML = htmlRingkasan_(hasil);
         renderTabelPreviewArsip();
 
         document.getElementById('kartuPreviewArsip').style.display = 'block';
@@ -952,6 +1148,13 @@
             <button type="button" class="pdf-btn" onclick="lihatDetailArsip('${a.arsipId}')">Lihat</button>
             <button type="button" class="pdf-btn" onclick="unduhPDFArsip('${a.arsipId}')">Unduh PDF</button>
           </div>
+          <dl class="arsip-saldo">
+            <div><dt>Saldo awal</dt><dd>${formatRupiah(a.saldoAwal)}</dd></div>
+            <div><dt>Uang masuk</dt><dd class="masuk">${formatRupiah(a.totalMasuk)}</dd></div>
+            <div><dt>Uang keluar</dt><dd class="keluar">${formatRupiah(a.totalKeluar)}</dd></div>
+            <div><dt>Sisa saldo</dt><dd>${formatRupiah(a.sisaSaldo)}</dd></div>
+          </dl>
+          ${a.seimbang === false ? `<p class="catatan">${CATATAN_SELISIH}</p>` : ''}
         </div>
       `).join('');
     } catch (err) {
@@ -963,8 +1166,7 @@
   let halamanDetailArsip = 1;
   let arsipIdAktif = null;
   let namaArsipAktif = '';
-  let totalMasukDetailArsip = 0;
-  let totalKeluarDetailArsip = 0;
+  let ringkasanDetail = {};
 
   async function lihatDetailArsip(arsipId) {
     const info = daftarArsipTerkini.find((a) => a.arsipId === arsipId);
@@ -980,19 +1182,9 @@
       const res = await fetch(`${APPS_SCRIPT_URL}?action=arsipDetail&id=${arsipId}`);
       const data = await res.json();
       dataDetailArsip = data.transaksi || [];
-      totalMasukDetailArsip = data.totalMasuk || 0;
-      totalKeluarDetailArsip = data.totalKeluar || 0;
 
-      document.getElementById('ringkasanDetailArsip').innerHTML = `
-        <div class="stat masuk">
-          <div class="label">Total uang masuk</div>
-          <div class="nilai">${formatRupiah(data.totalMasuk)}</div>
-        </div>
-        <div class="stat keluar">
-          <div class="label">Total uang keluar</div>
-          <div class="nilai">${formatRupiah(data.totalKeluar)}</div>
-        </div>
-      `;
+      ringkasanDetail = data;
+      document.getElementById('ringkasanDetailArsip').innerHTML = htmlRingkasan_(data);
 
       renderTabelDetailArsip();
     } catch (err) {
@@ -1053,7 +1245,7 @@
     document.getElementById('kartuDetailArsip').style.display = 'none';
   }
 
-  function buatPdfArsip_(judul, list, totalMasuk, totalKeluar, namaFileDasar) {
+  function buatPdfArsip_(judul, list, ringkasan, namaFileDasar) {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
 
@@ -1079,8 +1271,10 @@
     doc.autoTable({
       startY: doc.lastAutoTable.finalY + 8,
       body: [
-        ['Total uang masuk', formatRupiah(totalMasuk)],
-        ['Total uang keluar', formatRupiah(totalKeluar)]
+        ['Saldo awal', formatRupiah(ringkasan.saldoAwal)],
+        ['Total uang masuk', formatRupiah(ringkasan.totalMasuk)],
+        ['Total uang keluar', formatRupiah(ringkasan.totalKeluar)],
+        ['Sisa saldo', formatRupiah(ringkasan.sisaSaldo)]
       ],
       styles: { fontSize: 9 },
       theme: 'plain'
@@ -1103,7 +1297,7 @@
         alert('Tidak ada transaksi pada arsip ini untuk diunduh.');
         return;
       }
-      buatPdfArsip_(`Arsip: ${nama}`, list, data.totalMasuk, data.totalKeluar, nama);
+      buatPdfArsip_(`Arsip: ${nama}`, list, data, nama);
     } catch (err) {
       alert('Gagal mengunduh PDF arsip.');
     }
@@ -1116,11 +1310,12 @@
       alert('Tidak ada transaksi pada arsip ini untuk diunduh.');
       return;
     }
-    buatPdfArsip_(`Arsip: ${namaArsipAktif}`, dataDetailArsip, totalMasukDetailArsip, totalKeluarDetailArsip, namaArsipAktif);
+    buatPdfArsip_(`Arsip: ${namaArsipAktif}`, dataDetailArsip, ringkasanDetail, namaArsipAktif);
   }
 
-  document.getElementById('tanggal').valueAsDate = new Date();
-  document.getElementById('bulanArsip').value = new Date().toISOString().slice(0, 7);
+  document.getElementById('tanggal').value = hariIniLokal();
+  document.getElementById('bulanArsip').value = hariIniLokal().slice(0, 7);
+  renderTema();
   muatData();
 </script>
 </body>
